@@ -93,7 +93,10 @@ const PORT = process.env.PORT || 8000;
 const app = express();
 
 const corsOption = {
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: [
+        "https://whatsapp-clone-deploy-test.vercel.app",
+        "http://localhost:3000"
+    ],
     credentials: true
 };
 
