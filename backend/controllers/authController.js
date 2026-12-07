@@ -309,15 +309,21 @@ const { uploadFileToCloudinary } = require("../config/cloudinaryConfig");
 const Conversation = require("../models/Conversation");
 
 // Send OTP
+
 const sendOpt = async (req, res) => {
     const { phoneNumber, phoneSuffix, email } = req.body;
 
     try {
+        console.log("1. Send OTP request received");
+
         if (email) {
+            console.log("2. Email received:", email);
+
             const otp = otpGenerate();
             const expiry = new Date(Date.now() + 5 * 60 * 1000);
 
             let user = await User.findOne({ email });
+            console.log("3. User lookup completed");
 
             if (!user) {
                 user = new User({ email });
@@ -327,17 +333,16 @@ const sendOpt = async (req, res) => {
             user.emailOtpExpiry = expiry;
 
             await user.save();
+            console.log("4. User saved successfully");
+
             await sendOtpToEmail(email, otp);
+            console.log("5. Email sent successfully");
 
             return response(res, 200, "OTP sent to your email", email);
         }
 
         if (!phoneNumber || !phoneSuffix) {
-            return response(
-                res,
-                400,
-                "Phone number and phone suffix are required"
-            );
+            return response(res, 400, "Phone number and phone suffix are required");
         }
 
         const fullPhoneNumber = `${phoneSuffix}${phoneNumber}`;
@@ -346,19 +351,19 @@ const sendOpt = async (req, res) => {
 
         if (!user) {
             user = new User({ phoneNumber, phoneSuffix });
-       
         }
-        
-        await twilioServices.sendOtpToPhoneNumber(fullPhoneNumber);
 
+        await twilioServices.sendOtpToPhoneNumber(fullPhoneNumber);
         await user.save();
-        
+
         return response(res, 200, "OTP sent successfully");
+
     } catch (error) {
         console.error("Send OTP error:", error);
         return response(res, 500, "Internal server error");
     }
 };
+
 
 //verify otp 
 
